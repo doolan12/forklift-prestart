@@ -94,6 +94,8 @@
       <div class="note" style="font-weight:700;color:#14181f;margin:0 0 10px">Nothing is stored online. This check only exists on your phone until you save or send it.</div>
       <button id="savepdf" class="allok">Save as PDF</button>
       <button id="sharepdf" class="allok" style="display:none">Share or email the PDF</button>
+      <button id="mailtrainer" class="allok">Email to Licences 4 Work</button>
+      <div class="note">To email: tap Save as PDF first, then tap Email. Your email app opens with the address filled in. Attach the saved PDF and press send.</div>
       <pre id="report"></pre>
       <div class="row">
         <button id="copy">Copy report</button>
@@ -359,6 +361,14 @@ $("sharepdf").onclick = async () => {
     const f = new File([lastPdf.blob], lastPdf.name, {type:"application/pdf"});
     await navigator.share({files:[f], title:"Forklift pre-start check"});
   }catch(e){ if(e && e.name !== "AbortError") $("copymsg").textContent = "Couldn't open the share menu. Use Save as PDF instead."; }
+};
+const TRAINER_EMAIL = "stephen.doolan@licences4work.com.au";
+$("mailtrainer").onclick = () => {
+  if(!lastPdf) return;
+  const title = lastPdf.name.replace(/\.pdf$/, "").replace(/_/g, " ");
+  const subject = "Forklift pre-start check - " + title;
+  const body = "Hi Stephen,\n\n" + $("banner").textContent.trim() + "\n\nThe PDF is attached: " + lastPdf.name + "\n\n(Attach the saved PDF before sending.)";
+  location.href = "mailto:" + TRAINER_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
 };
 $("newcheck").onclick = () => { try{ sessionStorage.removeItem("prestart"); }catch(e){} location.reload(); };
 try{
